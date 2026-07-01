@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "688338197546",
+    "firebase_url": "https://queueless-322aa-default-rtdb.firebaseio.com",
+    "project_id": "queueless-322aa",
+    "storage_bucket": "queueless-322aa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:688338197546:android:0ceeb0815e389c96017753",
+        "android_client_info": {
+          "package_name": "com.umazi.queueless"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAju0KAnkW5gUeZ__b7Deq_iiZ95M2iIws"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
