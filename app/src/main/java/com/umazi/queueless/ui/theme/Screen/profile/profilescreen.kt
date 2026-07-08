@@ -1,6 +1,5 @@
 package com.umazi.queueless.ui.theme.Screen.profile
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -151,12 +150,24 @@ fun ProfileScreen(navController: NavHostController) {
                         color = primaryColor.copy(alpha = 0.1f),
                         border = androidx.compose.foundation.BorderStroke(2.dp, primaryColor)
                     ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.profile_picture),
-                            contentDescription = "Profile Picture",
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
+                        Box(contentAlignment = Alignment.Center) {
+                            val initials = if (userName.isNotEmpty() && userName != "User Name") {
+                                userName.split(" ").filter { it.isNotEmpty() }.let { parts ->
+                                    if (parts.size >= 2) {
+                                        "${parts[0][0]}${parts[1][0]}".uppercase()
+                                    } else if (parts.isNotEmpty()) {
+                                        parts[0][0].toString().uppercase()
+                                    } else "?"
+                                }
+                            } else "?"
+                            
+                            Text(
+                                text = initials,
+                                fontSize = 28.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = primaryColor
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))

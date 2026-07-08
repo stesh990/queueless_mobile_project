@@ -74,7 +74,7 @@ class AuthViewModel(private val navController: NavHostController, private val co
         }
     }
 
-    fun signup(name: String, email: String, password: String) {
+    fun signup(name: String, email: String, password: String, phoneNumber: String = "", idPassport: String = "") {
         if (name.isNotEmpty() && email.isNotEmpty() && password.isNotEmpty()) {
             Log.d("FirebaseAuth", "SIGN UP: Building a new key for '$email'")
             auth.createUserWithEmailAndPassword(email, password)
@@ -89,6 +89,8 @@ class AuthViewModel(private val navController: NavHostController, private val co
                             "name" to name,
                             "email" to email,
                             "userId" to userId,
+                            "phoneNumber" to phoneNumber,
+                            "idPassport" to idPassport,
                             "registrationDate" to System.currentTimeMillis()
                         )
                         
@@ -168,6 +170,30 @@ class AuthViewModel(private val navController: NavHostController, private val co
 
     fun isUserLoggedIn(): Boolean {
         return auth.currentUser != null
+    }
+
+    fun getCurrentUserUid(): String {
+        return auth.currentUser?.uid ?: ""
+    }
+
+    fun updateUserProfile(name: String, phone: String, idPassport: String) {
+        val userId = auth.currentUser?.uid ?: return
+        val userRef = FirebaseDatabase.getInstance(dbUrl).getReference("Users").child(userId)
+        
+        val updates = mapOf(
+            "name" to name,
+            "phoneNumber" to phone,
+            "idPassport" to idPassport
+        )
+        
+        userRef.updateChildren(updates).addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                Toast.makeText(context, "Profile Updated Successfully", Toast.LENGTH_SHORT).show()
+                logActivity("PROFILE_UPDATE", "User updated personal information")
+            } else {
+                Toast.makeText(context, "Update Failed: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     fun bookService(category: String, date: String, time: String, isPriority: Boolean = false, disabilityType: String = "N/A") {

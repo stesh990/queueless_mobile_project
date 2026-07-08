@@ -29,6 +29,8 @@ import com.umazi.queueless.navigation.ROUTE_LOGIN
 fun SignUpScreen(navController: NavHostController) {
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
+    var phoneNumber by remember { mutableStateOf("") }
+    var idPassport by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -119,6 +121,38 @@ fun SignUpScreen(navController: NavHostController) {
                     )
 
                     OutlinedTextField(
+                        value = phoneNumber,
+                        onValueChange = { phoneNumber = it },
+                        label = { Text("PHONE NUMBER", fontSize = 10.sp, fontWeight = FontWeight.Bold) },
+                        leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null, tint = primaryColor) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = primaryColor,
+                            unfocusedBorderColor = Color.LightGray,
+                            focusedTextColor = Color.Black,
+                            unfocusedTextColor = Color.Black
+                        )
+                    )
+
+                    OutlinedTextField(
+                        value = idPassport,
+                        onValueChange = { idPassport = it },
+                        label = { Text("ID / PASSPORT NUMBER", fontSize = 10.sp, fontWeight = FontWeight.Bold) },
+                        leadingIcon = { Icon(Icons.Default.Fingerprint, contentDescription = null, tint = primaryColor) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = primaryColor,
+                            unfocusedBorderColor = Color.LightGray,
+                            focusedTextColor = Color.Black,
+                            unfocusedTextColor = Color.Black
+                        )
+                    )
+
+                    OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
                         label = { Text("PASSWORD", fontSize = 10.sp, fontWeight = FontWeight.Bold) },
@@ -145,7 +179,7 @@ fun SignUpScreen(navController: NavHostController) {
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Button(
-                        onClick = { authViewModel.signup(name.trim(), email.trim(), password.trim()) },
+                        onClick = { authViewModel.signup(name.trim(), email.trim(), password.trim(), phoneNumber.trim(), idPassport.trim()) },
                         modifier = Modifier.fillMaxWidth().height(60.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
                         shape = RoundedCornerShape(16.dp)

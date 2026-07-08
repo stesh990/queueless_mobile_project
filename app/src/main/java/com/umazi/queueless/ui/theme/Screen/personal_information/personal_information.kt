@@ -1,6 +1,5 @@
 package com.umazi.queueless.ui.theme.Screen.personal_information
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -17,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -24,21 +24,47 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.FirebaseDatabase
 import com.umazi.queueless.R
 import com.umazi.queueless.data.AuthViewModel
 
 @Composable
 fun PersonalInformationScreen(navController: NavHostController) {
-    var fullName by remember { mutableStateOf("John Doe") }
-    var email by remember { mutableStateOf("johndoe@email.com") }
-    var phoneNumber by remember { mutableStateOf("+254 712 345 678") }
-    var idPassport by remember { mutableStateOf("ID-87654321") }
+    var fullName by remember { mutableStateOf("Loading...") }
+    var email by remember { mutableStateOf("Loading...") }
+    var phoneNumber by remember { mutableStateOf("") }
+    var idPassport by remember { mutableStateOf("") }
     var showLogoutDialog by remember { mutableStateOf(false) }
     
     val context = LocalContext.current
-    val authViewModel = AuthViewModel(navController, context)
+    val isPreview = LocalInspectionMode.current
+    val authViewModel = remember { AuthViewModel(navController, context) }
+    val dbUrl = "https://queueless-322aa-default-rtdb.firebaseio.com"
+
+    // Fetch user data from Firebase
+    LaunchedEffect(Unit) {
+        if (isPreview) {
+            fullName = "John Doe"
+            email = "johndoe@email.com"
+            phoneNumber = "+254 712 345 678"
+            idPassport = "ID-87654321"
+            return@LaunchedEffect
+        }
+
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+        if (uid != null) {
+            val userRef = FirebaseDatabase.getInstance(dbUrl).getReference("Users").child(uid)
+            userRef.get().addOnSuccessListener { snapshot ->
+                fullName = snapshot.child("name").value?.toString() ?: ""
+                email = snapshot.child("email").value?.toString() ?: ""
+                phoneNumber = snapshot.child("phoneNumber").value?.toString() ?: ""
+                idPassport = snapshot.child("idPassport").value?.toString() ?: ""
+            }
+        }
+    }
     
-    // Queueless branding colors (from Queue History)
+    // Queueless branding colors
     val primaryColor = Color(0xFF0D47A1)
     val backgroundColor = Color(0xFFF8F9FA)
 
@@ -98,7 +124,7 @@ fun PersonalInformationScreen(navController: NavHostController) {
                     modifier = Modifier.weight(1f)
                 )
                 TextButton(onClick = { 
-                    android.widget.Toast.makeText(context, "Information Saved Locally", android.widget.Toast.LENGTH_SHORT).show()
+                    authViewModel.updateUserProfile(fullName, phoneNumber, idPassport)
                 }) {
                     Text("SAVE", color = Color.White, fontWeight = FontWeight.Bold)
                 }
@@ -112,31 +138,31 @@ fun PersonalInformationScreen(navController: NavHostController) {
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Profile Picture Section
-            Box(contentAlignment = Alignment.BottomEnd) {
-                Surface(
-                    modifier = Modifier.size(110.dp),
-                    shape = androidx.compose.foundation.shape.CircleShape,
-                    color = Color.White,
-                    border = androidx.compose.foundation.BorderStroke(2.dp, primaryColor),
-                    shadowElevation = 4.dp
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.profile_picture),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
+            // Profile Initials Section (Square)
+            Surface(
+                modifier = Modifier.size(110.dp),
+                shape = RoundedCornerShape(24.dp), // Square with rounded corners
+                color = primaryColor.copy(alpha = 0.1f),
+                border = androidx.compose.foundation.BorderStroke(2.dp, primaryColor),
+                shadowElevation = 4.dp
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    val initials = if (fullName.isNotEmpty() && fullName != "Loading...") {
+                        fullName.split(" ").filter { it.isNotEmpty() }.let { parts ->
+                            if (parts.size >= 2) {
+                                "${parts[0][0]}${parts[1][0]}".uppercase()
+                            } else if (parts.isNotEmpty()) {
+                                parts[0][0].toString().uppercase()
+                            } else "?"
+                        }
+                    } else "?"
+                    
+                    Text(
+                        text = initials,
+                        fontSize = 40.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = primaryColor
                     )
-                }
-                Surface(
-                    modifier = Modifier.size(32.dp),
-                    shape = androidx.compose.foundation.shape.CircleShape,
-                    color = primaryColor,
-                    shadowElevation = 4.dp
-                ) {
-                    IconButton(onClick = { }) {
-                        Icon(Icons.Default.CameraAlt, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-                    }
                 }
             }
 
